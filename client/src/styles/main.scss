@@ -7261,6 +7261,10 @@ html:not([data-theme='light']) {
   font-weight: 800;
 }
 
+html[data-theme='light'] .checkout-step-number {
+  color: #fff;
+}
+
 .checkout-carriers {
   display: grid;
   gap: 0.6rem;
