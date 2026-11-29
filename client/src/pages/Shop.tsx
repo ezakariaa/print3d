@@ -214,9 +214,9 @@ export function Shop() {
 
       {error && <p className="text-warning mb-4">{error}</p>}
 
-      <Row className="g-4">
-        {loading && Array.from({ length: 8 }, (_, index) => (
-          <Col key={index} xs={6} lg={3}>
+      <Row xs={2} lg={4} xl={5} className="g-4">
+        {loading && Array.from({ length: 10 }, (_, index) => (
+          <Col key={index}>
             <div className="product-skeleton" aria-hidden="true">
               <div className="product-skeleton-visual" />
               <div className="product-skeleton-line is-short" />
@@ -226,7 +226,7 @@ export function Shop() {
           </Col>
         ))}
         {pageProducts.map((p) => (
-          <Col key={p.id} xs={6} lg={3}>
+          <Col key={p.id}>
             <ProductCard product={p} />
           </Col>
         ))}

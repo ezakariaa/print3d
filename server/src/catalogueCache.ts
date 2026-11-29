@@ -42,6 +42,16 @@ const NO_VERSION = '0';
 // Bump when the shape of cached items changes, so copies written by older code are ignored.
 const SHARED_FORMAT = 2;
 
+/** One line for the logs: a network failure does not need its whole gRPC stack trace. */
+function describeError(error: unknown): string {
+  if (error && typeof error === 'object') {
+    const { code, details, message } = error as { code?: unknown; details?: unknown; message?: unknown };
+    const text = typeof details === 'string' && details ? details : String(message ?? error);
+    return code !== undefined ? `code ${String(code)}: ${text}` : text;
+  }
+  return String(error);
+}
+
 export class CatalogueCache<T extends { id: string }> {
   private items: Map<string, T> | null = null;
   /** Version of the collection that `items` reflects. */
@@ -73,7 +83,7 @@ export class CatalogueCache<T extends { id: string }> {
     } catch (error) {
       // Without the version, a copy we already hold is the best answer.
       if (this.items) return [...this.items.values()];
-      console.warn(`[cache] ${this.name}: version indisponible.`, error);
+      console.warn(`[cache] ${this.name}: version indisponible (${describeError(error)}).`);
     }
     if (this.items && !this.forceReload && (remote === null || remote === this.version)) {
       return [...this.items.values()];

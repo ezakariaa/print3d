@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps, cert, type App } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
-import { FieldValue, getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, initializeFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { onRequest } from 'firebase-functions/v2/https';
 import { put } from '@vercel/blob';
@@ -110,11 +110,19 @@ function getConfiguredApp(): App {
   return firebaseApp;
 }
 
+let db: Firestore | null = null;
+
 function getDb(): Firestore {
+  if (db) return db;
   const databaseId = process.env.FIRESTORE_DATABASE_ID?.trim();
-  return databaseId
-    ? getFirestore(getConfiguredApp(), databaseId)
-    : getFirestore(getConfiguredApp());
+  // REST (HTTP/1.1) instead of gRPC for ordinary reads and writes: no long-lived HTTP/2
+  // connection that some networks drop or block (connect ETIMEDOUT at start-up), and a
+  // faster cold start on Vercel. Listeners (onSnapshot) would still use gRPC.
+  const settings = { preferRest: true };
+  db = databaseId
+    ? initializeFirestore(getConfiguredApp(), settings, databaseId)
+    : initializeFirestore(getConfiguredApp(), settings);
+  return db;
 }
 
 function hasFirebaseProject(): boolean {
@@ -536,6 +544,9 @@ function firestoreVersions(): Promise<Record<string, string>> {
   }
   versionsRead ??= versionsDoc()
     .get()
+    // The first connection to Google is sometimes reset by the network (ECONNRESET, ETIMEDOUT);
+    // a second attempt on a fresh connection usually succeeds.
+    .catch(() => versionsDoc().get())
     .then((snapshot) => {
       const values = (snapshot.data() ?? {}) as Record<string, string>;
       // A local bump may be newer than what Firestore has received yet.
