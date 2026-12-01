@@ -92,6 +92,7 @@ export function Customize() {
         {STEPS.map((step, index) => (
           <li className="custom-step" key={step.title}>
             <span className="custom-step-icon" aria-hidden="true">{step.icon}</span>
+            <span className="custom-step-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             <span className="custom-step-number">Étape {index + 1}</span>
             <h2 className="custom-step-title">{step.title}</h2>
             <p className="custom-step-text">{step.text}</p>

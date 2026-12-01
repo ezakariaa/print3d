@@ -3831,56 +3831,106 @@ html[data-theme='light'] {
   }
 }
 
+/* The three steps as a track: a dashed line runs through the round icons that sit on the top
+   edge of each card; a large outlined number fills the corner. */
 .custom-steps {
+  --step-icon: 3.5rem;
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 0 0 3rem;
+  gap: 1.5rem;
+  margin: calc(var(--step-icon) / 2 + 1rem) 0 3.5rem;
   padding: 0;
   list-style: none;
 }
 
 .custom-step {
   position: relative;
-  padding: 1.4rem 1.3rem;
+  z-index: 1;
+  overflow: visible;
+  padding: calc(var(--step-icon) / 2 + 1.1rem) 1.5rem 1.6rem;
   border: 1px solid var(--dashboard-panel-border);
-  border-radius: 1rem;
-  background: var(--brand-ink-soft);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(20, 184, 166, 0.12), transparent 55%),
+    var(--brand-ink-soft);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 
-  // Arrow towards the next step.
+  // Dashed track from this step's icon to the next one, along the top edge of the cards.
   &:not(:last-child)::after {
     content: '';
     position: absolute;
-    top: 50%;
-    right: -0.95rem;
-    z-index: 1;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-top: 2px solid var(--brand-teal);
-    border-right: 2px solid var(--brand-teal);
-    transform: translateY(-50%) rotate(45deg);
+    top: -1px;
+    left: calc(1.4rem + var(--step-icon) + 0.6rem);
+    width: calc(100% + 0.3rem - var(--step-icon));
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--brand-teal) 0 8px, transparent 8px 16px);
+  }
+
+  &:hover {
+    border-color: var(--brand-teal);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    transform: translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
   }
 }
 
 html[data-theme='light'] .custom-step {
-  background: #fff;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(8, 127, 114, 0.08), transparent 55%),
+    #fff;
+
+  &:hover {
+    box-shadow: 0 18px 40px rgba(23, 36, 45, 0.12);
+  }
 }
 
 .custom-step-icon {
+  position: absolute;
+  top: calc(var(--step-icon) / -2);
+  left: 1.4rem;
   display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: 0.85rem;
+  width: var(--step-icon);
+  height: var(--step-icon);
   place-items: center;
-  border-radius: 0.8rem;
-  background: var(--dashboard-icon-bg);
-  color: var(--brand-teal);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2dd4bf, var(--brand-teal));
+  color: #fff;
+  box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.16), 0 10px 24px rgba(20, 184, 166, 0.35);
 
   svg {
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.55rem;
+    height: 1.55rem;
   }
+}
+
+html[data-theme='light'] .custom-step-icon {
+  box-shadow: 0 0 0 6px rgba(8, 127, 114, 0.12), 0 10px 24px rgba(8, 127, 114, 0.3);
+}
+
+.custom-step-index {
+  position: absolute;
+  top: 0.6rem;
+  right: 1.1rem;
+  color: transparent;
+  font-size: 3.6rem;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 1.5px var(--brand-teal);
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.custom-step:hover .custom-step-index {
+  opacity: 0.7;
 }
 
 .custom-step-number {
@@ -3892,14 +3942,15 @@ html[data-theme='light'] .custom-step {
 }
 
 .custom-step-title {
-  margin: 0.2rem 0 0.35rem;
-  font-size: 1.1rem;
+  margin: 0.25rem 0 0.45rem;
+  font-size: 1.15rem;
 }
 
 .custom-step-text {
   margin: 0;
   color: var(--dashboard-muted);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .custom-models {
@@ -3955,13 +4006,16 @@ html[data-theme='light'] .custom-step {
 @media (max-width: 767.98px) {
   .custom-steps {
     grid-template-columns: 1fr;
+    gap: calc(var(--step-icon) / 2 + 1.5rem);
   }
 
+  // Vertical track in the gap, from the card's bottom to the next icon.
   .custom-step:not(:last-child)::after {
-    top: auto;
-    right: 50%;
-    bottom: -0.95rem;
-    transform: translateX(50%) rotate(135deg);
+    top: calc(100% + 0.4rem);
+    left: calc(1.4rem + var(--step-icon) / 2 - 1px);
+    width: 2px;
+    height: calc(1.5rem - 0.8rem);
+    background: repeating-linear-gradient(180deg, var(--brand-teal) 0 6px, transparent 6px 12px);
   }
 
   .custom-cta {
