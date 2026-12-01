@@ -119,9 +119,9 @@ export function Customize() {
           </div>
           <Link to="/boutique" className="shop-reset">Voir toute la boutique</Link>
         </div>
-        <Row className="g-4">
-          {products === null && Array.from({ length: 4 }, (_, index) => (
-            <Col key={index} xs={6} lg={3}>
+        <Row xs={2} lg={4} xl={5} className="g-4">
+          {products === null && Array.from({ length: 5 }, (_, index) => (
+            <Col key={index}>
               <div className="product-skeleton" aria-hidden="true">
                 <div className="product-skeleton-visual" />
                 <div className="product-skeleton-line is-short" />
@@ -130,7 +130,7 @@ export function Customize() {
             </Col>
           ))}
           {products?.map((p) => (
-            <Col key={p.id} xs={6} lg={3}>
+            <Col key={p.id}>
               <ProductCard product={p} />
             </Col>
           ))}
