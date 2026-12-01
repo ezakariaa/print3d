@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { CookieBanner } from './components/CookieBanner';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { WhatsAppButton } from './components/WhatsAppButton';
@@ -6,6 +7,7 @@ import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { Cart } from './pages/Cart';
 import { Contact } from './pages/Contact';
+import { Cookies } from './pages/Cookies';
 import { Customize } from './pages/Customize';
 import { Admin } from './pages/Admin';
 import { Home } from './pages/Home';
@@ -30,6 +32,7 @@ export default function App() {
             <Route path="/personnaliser" element={<Customize />} />
             <Route path="/produit/:slug" element={<ProductDetail />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/cookies" element={<Cookies />} />
             <Route path="/panier" element={<Cart />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/admin/produits" element={<Admin />} />
@@ -49,6 +52,7 @@ export default function App() {
         </main>
         <Footer />
         <WhatsAppButton />
+        <CookieBanner />
       </BrowserRouter>
       </WishlistProvider>
     </CartProvider>

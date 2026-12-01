@@ -1,6 +1,7 @@
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { COMPANY } from '../config/company';
+import { openConsentBanner } from '../utils/consent';
 
 const EXPLORE = [
   { to: '/boutique', label: 'Boutique' },
@@ -90,6 +91,8 @@ export function Footer() {
           <p className="mb-0">© {new Date().getFullYear()} PrintMa3D — Impression &amp; création.</p>
           <div className="footer-bottom-links">
             <a href="/products/credits.html">Crédits photos</a>
+            <Link to="/cookies">Cookies</Link>
+            <button type="button" onClick={openConsentBanner}>Gérer les cookies</button>
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               Retour en haut ↑
             </button>
