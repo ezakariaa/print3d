@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Col, Container, Row } from 'react-bootstrap';
+import { Container } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { fetchProducts } from '../api/client';
 import { ProductCard } from '../components/ProductCard';
+import { ProductCarousel } from '../components/ProductCarousel';
 import { COMPANY } from '../config/company';
 import type { Product } from '../types';
 import { getProductImage } from '../utils/productImages';
@@ -119,22 +120,16 @@ export function Customize() {
           </div>
           <Link to="/boutique" className="shop-reset">Voir toute la boutique</Link>
         </div>
-        <Row xs={2} lg={4} xl={5} className="g-4">
+        <ProductCarousel label="Modèles à personnaliser">
           {products === null && Array.from({ length: 5 }, (_, index) => (
-            <Col key={index}>
-              <div className="product-skeleton" aria-hidden="true">
-                <div className="product-skeleton-visual" />
-                <div className="product-skeleton-line is-short" />
-                <div className="product-skeleton-line" />
-              </div>
-            </Col>
+            <div key={index} className="product-skeleton" aria-hidden="true">
+              <div className="product-skeleton-visual" />
+              <div className="product-skeleton-line is-short" />
+              <div className="product-skeleton-line" />
+            </div>
           ))}
-          {products?.map((p) => (
-            <Col key={p.id}>
-              <ProductCard product={p} />
-            </Col>
-          ))}
-        </Row>
+          {products?.map((p) => <ProductCard key={p.id} product={p} />)}
+        </ProductCarousel>
         {products?.length === 0 && (
           <p className="text-secondary">Aucun modèle personnalisable pour le moment.</p>
         )}
