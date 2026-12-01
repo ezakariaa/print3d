@@ -8,7 +8,10 @@ import { TestimonialsSection } from '../components/TestimonialsSection';
 import type { Product, ProductCategory } from '../types';
 
 // Two rows of four cards on large screens.
-const FEATURED_COUNT = 8;
+/** Tiles in the grid: 5 columns × 2 rows on wide screens (the last tile leads to the shop). */
+const FEATURED_COUNT = 10;
+/** Below 1200px the grid has 4 columns: show 8 tiles so both rows stay full. */
+const FEATURED_COUNT_NARROW = 8;
 
 const iconProps = {
   viewBox: '0 0 24 24',
@@ -116,7 +119,7 @@ export function Home() {
     };
   }, []);
 
-  // Seven products of the chosen kind; the eighth tile leads to the shop.
+  // Nine products of the chosen kind (seven on narrower screens); the last tile leads to the shop.
   const featured = useMemo(() => {
     const pool = featuredTab === 'all' ? catalogue : catalogue.filter((product) => product.category === featuredTab);
     return pickRandom(pool, FEATURED_COUNT - 1, featuredSeed);
@@ -208,14 +211,14 @@ export function Home() {
               ))}
             </div>
           </div>
-          <Row className="g-4">
-            {featured.map((p) => (
-              <Col key={p.id} xs={6} lg={3}>
+          <Row xs={2} lg={4} xl={5} className="g-4">
+            {featured.map((p, index) => (
+              <Col key={p.id} className={index >= FEATURED_COUNT_NARROW - 1 ? 'd-none d-xl-block' : undefined}>
                 <ProductCard product={p} />
               </Col>
             ))}
             {catalogue.length > 0 && (
-              <Col xs={6} lg={3}>
+              <Col>
                 <Link
                   to={featuredTab === 'customizable' ? '/personnaliser' : '/boutique'}
                   className="featured-more"
