@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Container } from 'react-bootstrap';
+import { useEffect, useRef, useState } from 'react';
+import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { fetchProducts } from '../api/client';
 import { ProductCard } from '../components/ProductCard';
-import { ProductCarousel } from '../components/ProductCarousel';
 import { COMPANY } from '../config/company';
 import type { Product } from '../types';
+import { formatPrice } from '../utils/formatPrice';
 import { getProductImage } from '../utils/productImages';
 
 const iconProps = {
@@ -62,11 +62,10 @@ export function Customize() {
       .catch(() => setProducts([]));
   }, []);
 
-  // Up to three photos for the collage of the hero.
-  const collage = (products ?? [])
+  // Every model with a photo goes into the hero carousel.
+  const slides = (products ?? [])
     .map((product) => ({ product, image: getProductImage(product.slug, product.images) }))
-    .filter((entry): entry is { product: Product; image: string } => Boolean(entry.image))
-    .slice(0, 3);
+    .filter((entry): entry is { product: Product; image: string } => Boolean(entry.image));
 
   const whatsapp = COMPANY.whatsapp
     ? `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent('Bonjour PrintMa3D, j’aimerais une pièce personnalisée :')}`
@@ -86,15 +85,7 @@ export function Customize() {
             <Link to="/contact" className="btn btn-outline-secondary">Projet unique ? Demander un devis</Link>
           </div>
         </div>
-        {collage.length > 0 && (
-          <div className={`custom-collage is-${collage.length}`} aria-hidden="true">
-            {collage.map(({ product, image }) => (
-              <div className="custom-collage-item" key={product.id}>
-                <img src={image} alt="" />
-              </div>
-            ))}
-          </div>
-        )}
+        {slides.length > 0 && <HeroCarousel slides={slides} />}
       </section>
 
       <ol className="custom-steps">
@@ -120,16 +111,22 @@ export function Customize() {
           </div>
           <Link to="/boutique" className="shop-reset">Voir toute la boutique</Link>
         </div>
-        <ProductCarousel label="Modèles à personnaliser">
+        <Row xs={2} lg={4} xl={5} className="g-4">
           {products === null && Array.from({ length: 5 }, (_, index) => (
-            <div key={index} className="product-skeleton" aria-hidden="true">
-              <div className="product-skeleton-visual" />
-              <div className="product-skeleton-line is-short" />
-              <div className="product-skeleton-line" />
-            </div>
+            <Col key={index}>
+              <div className="product-skeleton" aria-hidden="true">
+                <div className="product-skeleton-visual" />
+                <div className="product-skeleton-line is-short" />
+                <div className="product-skeleton-line" />
+              </div>
+            </Col>
           ))}
-          {products?.map((p) => <ProductCard key={p.id} product={p} />)}
-        </ProductCarousel>
+          {products?.map((p) => (
+            <Col key={p.id}>
+              <ProductCard product={p} />
+            </Col>
+          ))}
+        </Row>
         {products?.length === 0 && (
           <p className="text-secondary">Aucun modèle personnalisable pour le moment.</p>
         )}
@@ -150,5 +147,90 @@ export function Customize() {
         </div>
       </section>
     </Container>
+  );
+}
+
+const SLIDE_MS = 3500;
+
+/** The hero's photos, one at a time: they slide by themselves, and the dots or arrows pick one. */
+function HeroCarousel({ slides }: { slides: { product: Product; image: string }[] }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const count = slides.length;
+  const current = Math.min(active, count - 1);
+
+  useEffect(() => {
+    if (count < 2 || paused) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % count), SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [count, paused]);
+
+  const go = (index: number) => setActive((index + count) % count);
+  const { product } = slides[current];
+
+  return (
+    <div
+      ref={rootRef}
+      className="custom-carousel"
+      role="region"
+      aria-roledescription="carrousel"
+      aria-label="Exemples de pièces personnalisées"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(event) => {
+        if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setPaused(false);
+      }}
+    >
+      <div className="custom-carousel-frame">
+        <div className="custom-carousel-track" style={{ transform: `translateX(-${current * 100}%)` }}>
+          {slides.map(({ product: slide, image }, index) => (
+            <Link
+              key={slide.id}
+              to={`/produit/${slide.slug}`}
+              className="custom-carousel-slide"
+              aria-hidden={index !== current}
+              tabIndex={index === current ? 0 : -1}
+            >
+              <img src={image} alt={slide.name} loading={index === 0 ? 'eager' : 'lazy'} />
+            </Link>
+          ))}
+        </div>
+        <Link to={`/produit/${product.slug}`} className="custom-carousel-caption" tabIndex={-1} aria-hidden="true">
+          <span>{product.name}</span>
+          <strong>{formatPrice(product.price)}</strong>
+        </Link>
+        {count > 1 && (
+          <>
+            <button type="button" className="custom-carousel-arrow is-prev" aria-label="Photo précédente" onClick={() => go(current - 1)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </button>
+            <button type="button" className="custom-carousel-arrow is-next" aria-label="Photo suivante" onClick={() => go(current + 1)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
+      {count > 1 && (
+        <div className="custom-carousel-dots">
+          {slides.map(({ product: slide }, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              className={index === current ? 'is-active' : undefined}
+              aria-label={`Photo ${index + 1} sur ${count} : ${slide.name}`}
+              aria-current={index === current}
+              onClick={() => go(index)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
