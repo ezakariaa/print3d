@@ -1,8 +1,8 @@
 {
-  "name": "3alam3d",
+  "name": "printma3d",
   "version": "1.0.0",
   "private": true,
-  "description": "Site 3alam3D — impression 3D, boutique et personnalisation",
+  "description": "Site PrintMa3D — impression 3D, boutique et personnalisation",
   "scripts": {
     "dev": "npm run dev --prefix server & npm run dev --prefix client",
     "dev:client": "npm run dev --prefix client",

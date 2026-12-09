@@ -1,7 +1,7 @@
 {
-  "name": "3alam3d-server",
+  "name": "printma3d-server",
   "version": "1.0.0",
-  "description": "API 3alam3D - impression 3D et boutique",
+  "description": "API PrintMa3D - impression 3D et boutique",
   "main": "dist/index.js",
   "engines": {
     "node": ">=22"
